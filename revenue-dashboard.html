@@ -6,532 +6,578 @@
 <title>수익화 분석 대시보드</title>
 <style>
   :root {
-    --bg: #0f1117;
-    --surface: #1a1d2e;
-    --surface2: #252842;
-    --accent: #6c63ff;
-    --accent2: #ff6584;
-    --accent3: #43e97b;
-    --accent4: #f7971e;
-    --text: #e8e8f0;
-    --text2: #9999bb;
-    --border: #2e3155;
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --success: #059669;
+    --success-light: #ECFDF5;
+    --warning: #D97706;
+    --warning-light: #FFFBEB;
+    --danger: #DC2626;
+    --danger-light: #FEF2F2;
+    --purple: #7C3AED;
+    --purple-light: #F5F3FF;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-800: #1F2937;
+    --text: #111827;
+    --bg: #F8FAFC;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
-    min-height: 100vh;
-    padding: 24px 16px;
+    line-height: 1.6;
   }
   .header {
-    text-align: center;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    color: white;
+    padding: 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header h1 { font-size: 1.5rem; font-weight: 700; }
+  .header .subtitle { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+  .badge-new {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+  /* KPI Section */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
     margin-bottom: 32px;
   }
-  .header h1 {
-    font-size: 1.8rem;
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .header .subtitle {
-    color: var(--text2);
-    font-size: 0.9rem;
-    margin-top: 6px;
-  }
-  .badge {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.75rem;
-    padding: 3px 10px;
-    border-radius: 20px;
-    margin-top: 10px;
-    font-weight: 600;
-  }
-  .grid {
-    display: grid;
-    gap: 16px;
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-  .grid-2 { grid-template-columns: 1fr 1fr; }
-  .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
-  .grid-4 { grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 768px) {
-    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+  .kpi-card {
+    background: white;
+    border-radius: 12px;
     padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border-left: 4px solid var(--primary);
+    transition: box-shadow 0.2s;
   }
-  .card-title {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text2);
-    margin-bottom: 10px;
-    font-weight: 600;
-  }
-  .stat-num {
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1;
-  }
-  .stat-label { font-size: 0.85rem; color: var(--text2); margin-top: 4px; }
-  .highlight { color: var(--accent3); }
-  .highlight2 { color: var(--accent4); }
-  .highlight3 { color: var(--accent2); }
-  .highlight4 { color: var(--accent); }
+  .kpi-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .kpi-card.green { border-color: var(--success); }
+  .kpi-card.purple { border-color: var(--purple); }
+  .kpi-card.warning { border-color: var(--warning); }
+  .kpi-card.red { border-color: var(--danger); }
+  .kpi-label { font-size: 0.75rem; color: var(--gray-600); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-value { font-size: 2rem; font-weight: 800; color: var(--gray-800); margin: 4px 0; }
+  .kpi-sub { font-size: 0.75rem; color: var(--gray-600); }
+  .kpi-badge { display: inline-block; background: #DCFCE7; color: #166534; border-radius: 10px; padding: 2px 8px; font-size: 0.7rem; font-weight: 600; margin-top: 4px; }
 
-  /* 이번 주 트렌드 배너 */
-  .trend-banner {
-    background: linear-gradient(135deg, #1a1d2e 0%, #252842 100%);
-    border: 1px solid var(--accent);
-    border-radius: 14px;
-    padding: 20px 24px;
-    margin-bottom: 16px;
+  /* Type Distribution */
+  .type-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+  .type-chip {
     display: flex;
     align-items: center;
-    gap: 16px;
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .trend-icon { font-size: 2.4rem; }
-  .trend-text h2 { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
-  .trend-text p { font-size: 0.88rem; color: var(--text2); margin-top: 4px; line-height: 1.5; }
-
-  /* 수집 콘텐츠 테이블 */
-  .content-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  .content-table th {
-    background: var(--surface2);
-    padding: 10px 12px;
-    text-align: left;
-    color: var(--text2);
-    font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .content-table th:first-child { border-radius: 8px 0 0 8px; }
-  .content-table th:last-child { border-radius: 0 8px 8px 0; }
-  .content-table td {
-    padding: 11px 12px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-  }
-  .content-table tr:last-child td { border-bottom: none; }
-  .content-table tr:hover td { background: rgba(108,99,255,0.05); }
-  .type-badge {
-    display: inline-block;
-    font-size: 0.72rem;
-    padding: 3px 8px;
-    border-radius: 10px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .type2 { background: rgba(108,99,255,0.2); color: #a89fff; }
-  .type4 { background: rgba(255,101,132,0.2); color: #ff9fb3; }
-  .link-btn {
-    color: var(--accent);
-    text-decoration: none;
-    font-size: 0.8rem;
-    padding: 3px 8px;
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    transition: 0.2s;
-  }
-  .link-btn:hover { background: var(--accent); color: #fff; }
-
-  /* 아이디어 순위 */
-  .idea-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .idea-row:last-child { border-bottom: none; }
-  .idea-rank {
-    font-size: 1.3rem;
-    font-weight: 800;
-    min-width: 32px;
-    text-align: center;
-  }
-  .idea-info { flex: 1; }
-  .idea-name { font-size: 0.9rem; font-weight: 600; }
-  .idea-meta { font-size: 0.78rem; color: var(--text2); margin-top: 3px; }
-  .idea-count {
-    font-size: 0.85rem;
-    font-weight: 700;
-    padding: 4px 10px;
+    gap: 8px;
+    background: white;
     border-radius: 20px;
-    min-width: 60px;
-    text-align: center;
-  }
-  .bar-wrap { background: var(--border); border-radius: 4px; height: 6px; margin-top: 6px; }
-  .bar { height: 6px; border-radius: 4px; }
-
-  /* 전략 카드 */
-  .strategy-item {
-    display: flex;
-    gap: 14px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-    align-items: flex-start;
-  }
-  .strategy-item:last-child { border-bottom: none; }
-  .strategy-rank-num {
-    font-size: 1.5rem;
-    font-weight: 900;
-    min-width: 36px;
-    text-align: center;
-    line-height: 1;
-    padding-top: 2px;
-  }
-  .strategy-info { flex: 1; }
-  .strategy-name { font-size: 0.9rem; font-weight: 700; }
-  .strategy-desc { font-size: 0.78rem; color: var(--text2); margin-top: 4px; line-height: 1.5; }
-  .strategy-income { font-size: 0.75rem; color: var(--accent3); margin-top: 5px; font-weight: 600; }
-  .strategy-badge {
-    font-size: 0.7rem;
-    padding: 2px 7px;
-    border-radius: 8px;
-    background: rgba(67,233,123,0.15);
-    color: var(--accent3);
+    padding: 8px 16px;
+    font-size: 0.82rem;
     font-weight: 600;
-    white-space: nowrap;
-    margin-top: 4px;
-    display: inline-block;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid var(--gray-200);
   }
+  .type-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-  /* 섹션 타이틀 */
+  /* Section Headers */
   .section-header {
-    max-width: 1100px;
-    margin: 24px auto 12px;
     display: flex;
     align-items: center;
     gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gray-200);
   }
-  .section-header h2 {
-    font-size: 1rem;
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--gray-800); }
+  .section-count {
+    background: var(--primary);
+    color: white;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
     font-weight: 700;
-    color: var(--text);
   }
-  .section-header .line {
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-  .section-emoji { font-size: 1.1rem; }
+  .section-wrap { margin-bottom: 36px; }
 
-  /* 푸터 */
+  /* Content Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .content-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .content-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); }
+  .content-card.new-item { border-color: #A5B4FC; background: #FAFFFE; }
+  .card-channel { font-size: 0.72rem; color: var(--gray-600); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .card-title { font-size: 0.88rem; font-weight: 600; color: var(--gray-800); line-height: 1.4; margin-bottom: 10px; }
+  .card-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .tag { display: inline-block; border-radius: 6px; padding: 2px 8px; font-size: 0.7rem; font-weight: 600; }
+  .tag-type1 { background: #DBEAFE; color: #1E40AF; }
+  .tag-type2 { background: #FCE7F3; color: #9D174D; }
+  .tag-type3 { background: #D1FAE5; color: #065F46; }
+  .tag-type4 { background: #FEF3C7; color: #92400E; }
+  .tag-type5 { background: #F3E8FF; color: #5B21B6; }
+  .tag-date { background: var(--gray-100); color: var(--gray-600); }
+  .tag-new { background: #DCFCE7; color: #166534; }
+
+  /* Ideas Section */
+  .idea-list { display: flex; flex-direction: column; gap: 12px; }
+  .idea-item {
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    border: 1px solid var(--gray-200);
+    transition: box-shadow 0.2s;
+  }
+  .idea-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .idea-rank {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    color: white;
+  }
+  .idea-info { flex: 1; }
+  .idea-name { font-size: 0.95rem; font-weight: 700; color: var(--gray-800); margin-bottom: 4px; }
+  .idea-meta { display: flex; gap: 8px; align-items: center; }
+  .repeat-bar-wrap { flex-shrink: 0; text-align: right; min-width: 90px; }
+  .repeat-label { font-size: 0.7rem; color: var(--gray-600); margin-bottom: 3px; }
+  .repeat-num { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+  .repeat-bar {
+    height: 5px;
+    background: var(--gray-100);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 3px;
+    width: 90px;
+  }
+  .repeat-fill { height: 100%; background: var(--primary); border-radius: 10px; }
+
+  /* Strategy Section */
+  .strategy-list { display: flex; flex-direction: column; gap: 14px; }
+  .strategy-item {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    border: 1px solid var(--gray-200);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: box-shadow 0.2s;
+  }
+  .strategy-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .strategy-item.updated-today { border-color: #A5B4FC; border-left: 4px solid var(--primary); }
+  .strategy-rank-num {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--primary);
+    min-width: 36px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .strategy-body { flex: 1; }
+  .strategy-name { font-size: 1rem; font-weight: 700; color: var(--gray-800); margin-bottom: 8px; }
+  .strategy-desc { font-size: 0.84rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 10px; }
+  .strategy-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .strategy-income {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-light);
+    border-radius: 8px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+
+  /* Footer */
   .footer {
     text-align: center;
-    color: var(--text2);
-    font-size: 0.75rem;
-    margin-top: 36px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    max-width: 1100px;
-    margin-left: auto;
-    margin-right: auto;
+    padding: 24px;
+    color: var(--gray-600);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--gray-200);
+    margin-top: 20px;
+  }
+  .footer strong { color: var(--gray-800); }
+
+  @media (max-width: 768px) {
+    .header { flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+    .strategy-item { flex-direction: column; gap: 8px; }
+    .strategy-income { align-self: flex-start; }
   }
 </style>
 </head>
 <body>
-
-<!-- 헤더 -->
 <div class="header">
-  <h1>📊 주간 수익화 콘텐츠 분석</h1>
-  <div class="subtitle">자동 수집 · 분석 · Notion 연동</div>
-  <div class="badge">🗓 2026년 11월 30일 (월) 오전 9시 갱신</div>
+  <div>
+    <h1>📊 수익화 분석 대시보드</h1>
+    <div class="subtitle">AI 기반 콘텐츠 모니터링 · 전문상담교사 수익화 전략 시스템</div>
+  </div>
+  <div class="badge-new">🗓 2026년 12월 7일 (월) 자동 갱신</div>
 </div>
 
-<!-- 이번 주 트렌드 배너 -->
-<div class="trend-banner" style="margin-bottom:24px;">
-  <div class="trend-icon">🔥</div>
-  <div class="trend-text">
-    <h2>이번 주 핵심 트렌드: 힉스필드(Higgsfield) AI 도구</h2>
-    <p>이번 주 수집된 5건 중 <strong style="color:#fff;">4건(80%)</strong>이 Higgsfield AI 활용 영상 수익화 콘텐츠. 쇼핑 쇼츠, AI 드라마, 광고 영상 제작까지 — 얼굴 없이 사무실에서 가능한 수익화 경로 다수 확인됨.</p>
-  </div>
-</div>
+<div class="container">
 
-<!-- KPI 행 -->
-<div class="section-header">
-  <span class="section-emoji">📈</span>
-  <h2>이번 주 주요 수치</h2>
-  <div class="line"></div>
-</div>
-<div class="grid grid-4" style="max-width:1100px;margin:0 auto 0;">
-  <div class="card">
-    <div class="card-title">수집 콘텐츠</div>
-    <div class="stat-num highlight">5<span style="font-size:1.2rem;">건</span></div>
-    <div class="stat-label">이번 주 필터 통과</div>
+  <!-- KPI Section -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">총 수집 콘텐츠</div>
+      <div class="kpi-value">232</div>
+      <div class="kpi-sub">전체 유튜브 수익화 영상</div>
+      <div class="kpi-badge">▲ 이번 주 +1</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">이번 주 신규</div>
+      <div class="kpi-value">1</div>
+      <div class="kpi-sub">채널 필터 → 키워드 필터 통과</div>
+      <div class="kpi-badge">혼잡스 채널</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">아이디어 DB</div>
+      <div class="kpi-value">10</div>
+      <div class="kpi-sub">유형별 수익화 아이디어</div>
+      <div class="kpi-badge">최고 반복 15회</div>
+    </div>
+    <div class="kpi-card warning">
+      <div class="kpi-label">전략 DB</div>
+      <div class="kpi-value">5</div>
+      <div class="kpi-sub">순위별 실행 전략</div>
+      <div class="kpi-badge">3순위 오늘 갱신</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">유형1 자동화</div>
+      <div class="kpi-value">3</div>
+      <div class="kpi-sub">아이디어 중 자동화 관련</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">최고 반복 아이디어</div>
+      <div class="kpi-value">15</div>
+      <div class="kpi-sub">AI 에이전트 자동화 교육·판매</div>
+      <div class="kpi-badge">유형1 자동화</div>
+    </div>
   </div>
-  <div class="card">
-    <div class="card-title">Higgsfield 비중</div>
-    <div class="stat-num highlight2">80<span style="font-size:1.2rem;">%</span></div>
-    <div class="stat-label">5건 중 4건 Higgsfield 관련</div>
-  </div>
-  <div class="card">
-    <div class="card-title">아이디어 1위 반복</div>
-    <div class="stat-num highlight4">13<span style="font-size:1.2rem;">회</span></div>
-    <div class="stat-label">AI 유튜브 쇼츠 (+2 ↑)</div>
-  </div>
-  <div class="card">
-    <div class="card-title">Notion 업데이트</div>
-    <div class="stat-num highlight3">10<span style="font-size:1.2rem;">건</span></div>
-    <div class="stat-label">수집함 5 · 아이디어 3 · 전략 2</div>
-  </div>
-</div>
 
-<!-- 수집 콘텐츠 -->
-<div class="section-header">
-  <span class="section-emoji">📥</span>
-  <h2>이번 주 수집 콘텐츠 (DB-수집함 신규 5건)</h2>
-  <div class="line"></div>
-</div>
-<div class="card" style="max-width:1100px;margin:0 auto;">
-  <table class="content-table">
-    <thead>
-      <tr>
-        <th>날짜</th>
-        <th>채널</th>
-        <th>제목</th>
-        <th>유형</th>
-        <th>링크</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="color:var(--text2);white-space:nowrap;">11/26</td>
-        <td style="font-weight:600;white-space:nowrap;">성공지식백과</td>
-        <td>(딸깍 수익30만원 인증) AI로 절대 돈 못번다고? 찐결과부터 보여드립니다.. ㄷㄷ</td>
-        <td><span class="type-badge type2">유형2 유튜브</span></td>
-        <td><a class="link-btn" href="https://youtube.com/watch?v=RY5o2FqeZ8c" target="_blank">보기</a></td>
-      </tr>
-      <tr>
-        <td style="color:var(--text2);white-space:nowrap;">11/26</td>
-        <td style="font-weight:600;white-space:nowrap;">AI놀이터</td>
-        <td>얼굴 없이 쇼핑 쇼츠로 돈 버는 법 | 클로드 &amp; 힉스필드 MCP</td>
-        <td><span class="type-badge type2">유형2 유튜브</span></td>
-        <td><a class="link-btn" href="https://youtube.com/watch?v=gogQd2wiCLY" target="_blank">보기</a></td>
-      </tr>
-      <tr>
-        <td style="color:var(--text2);white-space:nowrap;">11/26</td>
-        <td style="font-weight:600;white-space:nowrap;">AI 겸임교수 이종범</td>
-        <td>AI 부업, 얼마 번다는 말 대신 원가를 공개합니다 | 광고 영상 5편 직접 만든 마케터</td>
-        <td><span class="type-badge type4">유형4 영상·음악</span></td>
-        <td><a class="link-btn" href="https://youtube.com/watch?v=CklgVYIq9-I" target="_blank">보기</a></td>
-      </tr>
-      <tr>
-        <td style="color:var(--text2);white-space:nowrap;">11/23</td>
-        <td style="font-weight:600;white-space:nowrap;">성공지식백과</td>
-        <td>퇴근하고 만든 AI 드라마, 이제 적자말고 수익내세요 제발.. ㄷㄷ</td>
-        <td><span class="type-badge type4">유형4 영상·음악</span></td>
-        <td><a class="link-btn" href="https://youtube.com/watch?v=WmFdTXmGEPU" target="_blank">보기</a></td>
-      </tr>
-      <tr>
-        <td style="color:var(--text2);white-space:nowrap;">11/23</td>
-        <td style="font-weight:600;white-space:nowrap;">모바일랩</td>
-        <td>사진 3장으로 광고 영상 완성! AI로 돈 버는 현실적인 방법과 얼마의 비용이 필요할까?</td>
-        <td><span class="type-badge type4">유형4 영상·음악</span></td>
-        <td><a class="link-btn" href="https://youtube.com/watch?v=H2aMoNY1B3g" target="_blank">보기</a></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <!-- Type Distribution -->
+  <div class="type-row">
+    <div class="type-chip"><div class="type-dot" style="background:#3B82F6"></div> 유형1 자동화 · 3건</div>
+    <div class="type-chip"><div class="type-dot" style="background:#EC4899"></div> 유형2 유튜브 · 1건</div>
+    <div class="type-chip"><div class="type-dot" style="background:#10B981"></div> 유형3 플랫폼 · 3건 <span style="font-size:0.7rem;color:#059669;margin-left:4px">+이번주1</span></div>
+    <div class="type-chip"><div class="type-dot" style="background:#F59E0B"></div> 유형4 영상·음악 · 2건</div>
+    <div class="type-chip"><div class="type-dot" style="background:#8B5CF6"></div> 유형5 기타 · 1건</div>
+  </div>
 
-<!-- 아이디어 순위 -->
-<div class="section-header">
-  <span class="section-emoji">💡</span>
-  <h2>DB-아이디어 반복등장 TOP 5</h2>
-  <div class="line"></div>
-</div>
-<div class="card" style="max-width:1100px;margin:0 auto;">
-  <div class="idea-row">
-    <div class="idea-rank" style="color:var(--accent4);">🥇</div>
-    <div class="idea-info">
-      <div class="idea-name">AI 유튜브 쇼츠 채널 운영 수익화</div>
-      <div class="idea-meta">유형2 유튜브 · 근거: 성공지식백과, AI놀이터 외</div>
-      <div class="bar-wrap"><div class="bar" style="width:100%;background:linear-gradient(90deg,#6c63ff,#a89fff);"></div></div>
+  <!-- 섹션1: 수집함 최신 콘텐츠 -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-title">📥 수집함 — 이번 주 신규 콘텐츠</div>
+      <div class="section-count">1건</div>
     </div>
-    <div class="idea-count" style="background:rgba(108,99,255,0.2);color:#a89fff;">13회 <span style="font-size:0.7rem;color:#43e97b;">+2↑</span></div>
-  </div>
-  <div class="idea-row">
-    <div class="idea-rank" style="color:#c0c0c0;">🥈</div>
-    <div class="idea-info">
-      <div class="idea-name">AI 광고 영상 자동 생성 파이프라인</div>
-      <div class="idea-meta">유형4 영상·음악 · 근거: AI 겸임교수 이종범, 모바일랩 외</div>
-      <div class="bar-wrap"><div class="bar" style="width:77%;background:linear-gradient(90deg,#ff6584,#ffa0b4);"></div></div>
-    </div>
-    <div class="idea-count" style="background:rgba(255,101,132,0.2);color:#ff9fb3;">10회 <span style="font-size:0.7rem;color:#43e97b;">+2↑</span></div>
-  </div>
-  <div class="idea-row">
-    <div class="idea-rank" style="color:#cd7f32;">🥉</div>
-    <div class="idea-info">
-      <div class="idea-name">AI 이미지·영상 생성 수익화 서비스</div>
-      <div class="idea-meta">유형4 영상·음악 · 근거: 성공지식백과 외</div>
-      <div class="bar-wrap"><div class="bar" style="width:77%;background:linear-gradient(90deg,#43e97b,#38f9d7);"></div></div>
-    </div>
-    <div class="idea-count" style="background:rgba(67,233,123,0.2);color:#43e97b;">10회 <span style="font-size:0.7rem;color:#43e97b;">+1↑</span></div>
-  </div>
-  <div class="idea-row">
-    <div class="idea-rank" style="color:var(--text2);">4</div>
-    <div class="idea-info">
-      <div class="idea-name">블로그 AI 자동화 (티스토리)</div>
-      <div class="idea-meta">유형3 플랫폼 · 직접 등장 없음, 블로그 소재 활용 가능</div>
-      <div class="bar-wrap"><div class="bar" style="width:55%;background:var(--border);"></div></div>
-    </div>
-    <div class="idea-count" style="background:rgba(255,255,255,0.05);color:var(--text2);">7회</div>
-  </div>
-  <div class="idea-row">
-    <div class="idea-rank" style="color:var(--text2);">5</div>
-    <div class="idea-info">
-      <div class="idea-name">상담교사 AI 연수 콘텐츠 제작</div>
-      <div class="idea-meta">유형1 자동화 · 전문성 활용 1회 녹화 지속수익</div>
-      <div class="bar-wrap"><div class="bar" style="width:40%;background:var(--border);"></div></div>
-    </div>
-    <div class="idea-count" style="background:rgba(255,255,255,0.05);color:var(--text2);">5회</div>
-  </div>
-</div>
-
-<!-- 전략 현황 -->
-<div class="section-header">
-  <span class="section-emoji">🎯</span>
-  <h2>DB-전략 현황 (공무원 적합도 기반 순위)</h2>
-  <div class="line"></div>
-</div>
-<div class="grid grid-2" style="max-width:1100px;margin:0 auto;">
-  <div class="card">
-    <div class="card-title">즉시 실행 가능 전략</div>
-    <div class="strategy-item">
-      <div class="strategy-rank-num" style="color:var(--accent4);">1</div>
-      <div class="strategy-info">
-        <div class="strategy-name">상담교사 AI 연수 콘텐츠 제작</div>
-        <div class="strategy-desc">1회 녹화로 지속 수익. 10년 현장 전문성 활용. Higgsfield로 연수 시연 영상 제작 연계 가능.</div>
-        <div class="strategy-income">예상: 월 100만원+ (다수 기관 연속 판매)</div>
-        <span class="strategy-badge">✅ 겸직허가 필요</span>
+    <div class="card-grid">
+      <div class="content-card new-item">
+        <div class="card-channel">🆕 혼잡스</div>
+        <div class="card-title">직장인 부업, 코딩 몰라도 8분이면 오픈합니다 | 바이브코딩 초급자편</div>
+        <div class="card-meta">
+          <span class="tag tag-type3">유형3 플랫폼</span>
+          <span class="tag tag-date">2026-12-02</span>
+          <span class="tag tag-new">이번 주 신규</span>
+        </div>
+        <div style="margin-top:10px;font-size:0.75rem;color:#6B7280;">
+          🏷 메이크샵코어 · 메이크샵 · 쇼핑몰창업 · 이커머스 · 직장인부업
+        </div>
       </div>
     </div>
-    <div class="strategy-item">
-      <div class="strategy-rank-num" style="color:#c0c0c0;">2</div>
-      <div class="strategy-info">
-        <div class="strategy-name">AI 유튜브 쇼츠 채널 운영 🔥 이번주 급상승</div>
-        <div class="strategy-desc">얼굴 노출 없이 가능. 힉스필드로 쇼핑 쇼츠·AI드라마 제작. 사무실에서 예약게시. 겸직허가 미닒.</div>
-        <div class="strategy-income">예상: 월 10~50만원 (3~6개월 후)</div>
-        <span class="strategy-badge">✅ 겸직허가 불필요 단계 존재</span>
-      </div>
+    <div style="margin-top:16px;padding:14px 18px;background:#EEF2FF;border-radius:10px;font-size:0.82rem;color:#4338CA;">
+      💡 <strong>지난 7일간 필터링 결과:</strong> Google Sheets 조회 약 300행 → 채널 필터 통과 다수 → 키워드 필터("부업") 최종 통과 1건. 총 수집함 232건 보유.
     </div>
   </div>
-  <div class="card">
-    <div class="card-title">장기 고수익 전략</div>
-    <div class="strategy-item">
-      <div class="strategy-rank-num" style="color:#cd7f32;">3</div>
-      <div class="strategy-info">
-        <div class="strategy-name">블로그 애드센스 (티스토리)</div>
-        <div class="strategy-desc">무수익 단계는 겸직허가 불필요. Higgsfield 튜토리얼 → SEO 유입 소재 활용 가능.</div>
-        <div class="strategy-income">예상: 월 5~50만원 (방문자 300명 기준)</div>
-        <span class="strategy-badge">✅ 겸직허가 불필요 (무수익 단계)</span>
-      </div>
+
+  <!-- 섹션2: 아이디어 DB -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-title">💡 아이디어 DB — 반복 등장 현황</div>
+      <div class="section-count">10건</div>
     </div>
-    <div class="strategy-item">
-      <div class="strategy-rank-num" style="color:var(--text2);">4</div>
-      <div class="strategy-info">
-        <div class="strategy-name">상담교사 전용 AI 웹앱 제작·판매</div>
-        <div class="strategy-desc">니시장 명확. 학교예산 납품. 10년 차별화 포지션.</div>
-        <div class="strategy-income">예상: 월 최대 500만원 (100교 구독)</div>
-        <span class="strategy-badge">⚠️ 겸직허가 필수</span>
+    <div class="idea-list">
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#4F46E5">15</div>
+        <div class="idea-info">
+          <div class="idea-name">AI 에이전트 자동화 시스템 구축 교육·판매</div>
+          <div class="idea-meta">
+            <span class="tag tag-type1">유형1 자동화</span>
+            <span style="font-size:0.72rem;color:#6B7280;">가장 많이 반복 등장</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">15</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:100%"></div></div>
+        </div>
       </div>
-    </div>
-    <div class="strategy-item">
-      <div class="strategy-rank-num" style="color:var(--text2);">5</div>
-      <div class="strategy-info">
-        <div class="strategy-name">전자책·AI 활용 가이드 판매</div>
-        <div class="strategy-desc">가장 빠른 시작. 코드 불필요. 겸직허가 불필요. 블로그 연계 유입 도구.</div>
-        <div class="strategy-income">예상: 1권당 9,900~29,000원</div>
-        <span class="strategy-badge">✅ 겸직허가 불필요</span>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#EC4899">13</div>
+        <div class="idea-info">
+          <div class="idea-name">AI 유튜브 쇼츠 채널 운영 수익화</div>
+          <div class="idea-meta">
+            <span class="tag tag-type2">유형2 유튜브</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">13</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:87%"></div></div>
+        </div>
       </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#F59E0B">10</div>
+        <div class="idea-info">
+          <div class="idea-name">AI 이미지·영상 생성 수익화 서비스</div>
+          <div class="idea-meta">
+            <span class="tag tag-type4">유형4 영상·음악</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">10</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:67%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#F59E0B">10</div>
+        <div class="idea-info">
+          <div class="idea-name">AI 광고 영상 자동 생성 파이프라인</div>
+          <div class="idea-meta">
+            <span class="tag tag-type1">유형1 자동화</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">10</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:67%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#3B82F6">7</div>
+        <div class="idea-info">
+          <div class="idea-name">블로그·GPTs 자동화 배포 및 수익화</div>
+          <div class="idea-meta">
+            <span class="tag tag-type1">유형1 자동화</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">7</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:47%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item" style="border-color:#A5B4FC;">
+        <div class="idea-rank" style="background:#10B981">7</div>
+        <div class="idea-info">
+          <div class="idea-name">웹사이트·SaaS 앱 제작 및 판매</div>
+          <div class="idea-meta">
+            <span class="tag tag-type3">유형3 플랫폼</span>
+            <span class="tag tag-new">이번 주 +1</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">7</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:47%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#10B981">6</div>
+        <div class="idea-info">
+          <div class="idea-name">블로그 애드센스·티스토리 수익화</div>
+          <div class="idea-meta">
+            <span class="tag tag-type3">유형3 플랫폼</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">6</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:40%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#8B5CF6">6</div>
+        <div class="idea-info">
+          <div class="idea-name">AI 뮤직비디오·영상 제작 대행</div>
+          <div class="idea-meta">
+            <span class="tag tag-type4">유형4 영상·음악</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">6</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:40%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#10B981">4</div>
+        <div class="idea-info">
+          <div class="idea-name">크몽 AI 영상·자동화 외주 서비스</div>
+          <div class="idea-meta">
+            <span class="tag tag-type3">유형3 플랫폼</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">4</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:27%"></div></div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-rank" style="background:#8B5CF6">4</div>
+        <div class="idea-info">
+          <div class="idea-name">전자책·AI 활용 가이드 판매</div>
+          <div class="idea-meta">
+            <span class="tag tag-type5">유형5 기타</span>
+          </div>
+        </div>
+        <div class="repeat-bar-wrap">
+          <div class="repeat-label">반복 횟수</div>
+          <div class="repeat-num">4</div>
+          <div class="repeat-bar"><div class="repeat-fill" style="width:27%"></div></div>
+        </div>
+      </div>
+
     </div>
   </div>
+
+  <!-- 섹션3: 전략 DB -->
+  <div class="section-wrap">
+    <div class="section-header">
+      <div class="section-title">🎯 전략 DB — 순위별 실행 전략</div>
+      <div class="section-count">5건</div>
+    </div>
+    <div style="margin-bottom:14px;padding:12px 16px;background:#FFF7ED;border-radius:10px;font-size:0.8rem;color:#92400E;border-left:3px solid #F59E0B;">
+      ⚠️ 사용자 프로필: 전문상담교사 10년차 · 공무원 신분 · 겸직허가 필수 · 사무실 근무 · AI 활용 역량 보유
+    </div>
+    <div class="strategy-list">
+
+      <div class="strategy-item">
+        <div class="strategy-rank-num">①</div>
+        <div class="strategy-body">
+          <div class="strategy-name">상담교사 AI 연수 콘텐츠 제작</div>
+          <div class="strategy-desc">교사 대상 AI 활용 연수 콘텐츠 제작 · 판매. 현직 경험 기반 차별화. 겸직허가 후 연수원 납품 또는 자체 판매.</div>
+          <div class="strategy-tags">
+            <span class="tag tag-type1">유형1 자동화</span>
+            <span class="tag tag-date">갱신 2026-11-23</span>
+          </div>
+        </div>
+        <div class="strategy-income">연수원 납품<br>자체 판매</div>
+      </div>
+
+      <div class="strategy-item">
+        <div class="strategy-rank-num">②</div>
+        <div class="strategy-body">
+          <div class="strategy-name">AI 유튜브 쇼츠 채널 운영</div>
+          <div class="strategy-desc">AI 쇼츠 자동 생성 파이프라인 구축. 사무실 단시간 운영 가능. 공무원 겸직 허가 불필요 (광고 수익은 허가 필요 여부 확인 필요).</div>
+          <div class="strategy-tags">
+            <span class="tag tag-type2">유형2 유튜브</span>
+            <span class="tag tag-date">갱신 2026-11-30</span>
+          </div>
+        </div>
+        <div class="strategy-income">애드센스<br>수익화</div>
+      </div>
+
+      <div class="strategy-item updated-today">
+        <div class="strategy-rank-num">③</div>
+        <div class="strategy-body">
+          <div class="strategy-name">상담교사 전용 AI 웹앱 제작 판매 <span style="font-size:0.7rem;background:#DBEAFE;color:#1E40AF;border-radius:6px;padding:1px 6px;margin-left:4px;">오늘 갱신</span></div>
+          <div class="strategy-desc">상담일지 자동화, 학부모 챗봇, 집단상담 스케줄러 등 상담실 특화 웹앱 제작. 🆕 바이브코딩 활용 시 코딩 없이도 웹앱/서비스 오픈 가능 → 진입장벽 대폭 하락.</div>
+          <div class="strategy-tags">
+            <span class="tag tag-type3">유형3 플랫폼</span>
+            <span class="tag tag-date">갱신 2026-12-07</span>
+            <span class="tag tag-new">바이브코딩 검증</span>
+          </div>
+        </div>
+        <div class="strategy-income">학교 납품<br>개인 구독</div>
+      </div>
+
+      <div class="strategy-item">
+        <div class="strategy-rank-num">④</div>
+        <div class="strategy-body">
+          <div class="strategy-name">블로그 애드센스(티스토리) 수익화</div>
+          <div class="strategy-desc">AI 활용 블로그 포스팅 자동화. 사무실 짧은 시간 투자로 가능. 공무원 겸직허가 불필요 (passive income). 애드센스 통한 불로소득.</div>
+          <div class="strategy-tags">
+            <span class="tag tag-type3">유형3 플랫폼</span>
+            <span class="tag tag-date">갱신 2026-11-30</span>
+          </div>
+        </div>
+        <div class="strategy-income">애드센스<br>광고 수익</div>
+      </div>
+
+      <div class="strategy-item">
+        <div class="strategy-rank-num">⑤</div>
+        <div class="strategy-body">
+          <div class="strategy-name">전자책·AI 활용 가이드 판매</div>
+          <div class="strategy-desc">상담교사를 위한 AI 활용 전자책 제작 · 판매. 1회 제작 후 지속 판매 가능. 크몽, 클래스101 등 플랫폼 활용.</div>
+          <div class="strategy-tags">
+            <span class="tag tag-type5">유형5 기타</span>
+            <span class="tag tag-date">갱신 2026-07-28</span>
+          </div>
+        </div>
+        <div class="strategy-income">전자책<br>플랫폼 판매</div>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 
-<!-- 이번 주 액션 아이템 -->
-<div class="section-header">
-  <span class="section-emoji">✅</span>
-  <h2>이번 주 추천 액션 아이템</h2>
-  <div class="line"></div>
-</div>
-<div class="card" style="max-width:1100px;margin:0 auto;">
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
-    <div style="background:var(--surface2);border-radius:10px;padding:16px;">
-      <div style="font-size:1.5rem;margin-bottom:8px;">🎬</div>
-      <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">힉스필드 체험해보기</div>
-      <div style="font-size:0.8rem;color:var(--text2);line-height:1.6;">사진 1~3장으로 광고 영상 제작 → 쇼핑 쇼츠 시범 제작. 무료 플랜 or 저가 플랜으로 시작. 사무실에서 15분 내 가능.</div>
-    </div>
-    <div style="background:var(--surface2);border-radius:10px;padding:16px;">
-      <div style="font-size:1.5rem;margin-bottom:8px;">📝</div>
-      <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">티스토리 AI 튜토리얼 포스팅</div>
-      <div style="font-size:0.8rem;color:var(--text2);line-height:1.6;">'힉스필드 무료 사용법' / 'AI 광고 영상 만들기' 주제로 SEO 블로그 포스팅 1건. 이번 주 수집 콘텐츠 소재 활용.</div>
-    </div>
-    <div style="background:var(--surface2);border-radius:10px;padding:16px;">
-      <div style="font-size:1.5rem;margin-bottom:8px;">📺</div>
-      <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">쇼츠 채널 콘셉트 기획</div>
-      <div style="font-size:0.8rem;color:var(--text2);line-height:1.6;">얼굴 없이 AI 도구 소개 쇼츠 채널 콘셉트 1장 메모. 채널명·카테고리·예약게시 루틴 계획만 작성해도 OK.</div>
-    </div>
-  </div>
-</div>
-
-<!-- Notion 연동 현황 -->
-<div class="section-header">
-  <span class="section-emoji">🗂</span>
-  <h2>Notion 자동 업데이트 현황</h2>
-  <div class="line"></div>
-</div>
-<div class="grid grid-3" style="max-width:1100px;margin:0 auto;">
-  <div class="card">
-    <div class="card-title">DB-수집함</div>
-    <div class="stat-num highlight">+5</div>
-    <div class="stat-label">신규 항목 추가</div>
-    <div style="margin-top:12px;font-size:0.8rem;color:var(--text2);line-height:1.7;">
-      ✅ 중복 없이 5건 추가<br>
-      ✅ 수익화유형 자동 분류<br>
-      ✅ 채널명·링크·태그·날짜 입력
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">DB-아이디어</div>
-    <div class="stat-num highlight4">3건</div>
-    <div class="stat-label">반복등장횟수 갱신</div>
-    <div style="margin-top:12px;font-size:0.8rem;color:var(--text2);line-height:1.7;">
-      ✅ AI 유튜브 쇼츠: 11→13 (+2)<br>
-      ✅ AI 광고 영상 파이프라인: 8→10 (+2)<br>
-      ✅ AI 이미지·영상 서비스: 9→10 (+1)
-    </div>
-  </div>
-  <div class="card">
-    <div class="card-title">DB-전략</div>
-    <div class="stat-num highlight3">2건</div>
-    <div class="stat-label">적합도근거 주간 갱신</div>
-    <div style="margin-top:12px;font-size:0.8rem;color:var(--text2);line-height:1.7;">
-      ✅ AI 유튜브 쇼츠 전략: Higgsfield 트렌드 반영<br>
-      ✅ 블로그 애드센스 전략: AI 튜토리얼 SEO 소재 추가<br>
-      ✅ 공무원 적합도 판단 유지
-    </div>
-  </div>
-</div>
-
-<!-- 푸터 -->
 <div class="footer">
-  <p>🤖 Claude AI 자동 분석 · Google Sheets → Notion 연동 · 매주 월요일 오전 9시 갱신</p>
-  <p style="margin-top:4px;">마지막 갱신: 2026년 11월 30일 (월) | 분석 기간: 11월 23일 ~ 11월 29일</p>
+  <strong>마지막 갱신: 2026년 12월 07일 (월)</strong> | 자동화 시스템에 의해 매주 월요일 갱신 | 총 232건 수집 · 10개 아이디어 · 5개 전략 추적 중
 </div>
 
 </body>
